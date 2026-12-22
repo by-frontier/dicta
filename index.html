@@ -1063,6 +1063,56 @@
         padding-top: 10px;
       }
     }
+  
+    /* Diskretni potpis By Frontier */
+    .frontier-footer {
+      padding-top: 2px;
+      text-align: center;
+    }
+    .frontier-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      opacity: 0.72;
+      transition: opacity 0.2s ease;
+      user-select: none;
+    }
+    .frontier-badge:hover {
+      opacity: 1;
+    }
+    .frontier-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    body[data-theme="plajvaz"] .frontier-badge {
+      color: rgba(226, 200, 164, 0.85);
+    }
+    body[data-theme="plajvaz"] .frontier-dot {
+      background: #c99b68;
+      box-shadow: 0 0 6px rgba(201, 155, 104, 0.7);
+    }
+    body[data-theme="modern"] .frontier-badge {
+      color: rgba(203, 213, 225, 0.82);
+    }
+    body[data-theme="modern"] .frontier-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.7);
+    }
+    body[data-theme="mason"] .frontier-badge {
+      color: rgba(63, 48, 38, 0.82);
+      background: rgba(253, 248, 240, 0.72);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(201, 179, 151, 0.55);
+    }
+    body[data-theme="mason"] .frontier-dot {
+      background: #a63426;
+    }
   </style>
 </head>
 <body data-theme="plajvaz" class="min-h-screen flex items-center justify-center p-3">
@@ -1358,6 +1408,10 @@
         <p id="historyEmpty" class="text-[11px] text-center py-2">Nema sačuvanih beleški.</p>
       </div>
     </section>
+
+    <footer id="frontierFooterBadge" class="frontier-footer">
+      <span class="frontier-badge">by FRONTIER</span>
+    </footer>
   </main>
 
   <!-- Toast poruka -->
