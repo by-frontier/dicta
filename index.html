@@ -1113,6 +1113,55 @@
     body[data-theme="mason"] .frontier-dot {
       background: #a63426;
     }
+  
+    /* Ručica za razvlačenje polja Beleška i Prevod na dole (miš + dodir) */
+    .resizable-wrap {
+      position: relative;
+    }
+    .resize-grip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 16px;
+      margin-top: -6px;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+    .resize-grip-bar {
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      transition: width 0.16s ease, opacity 0.16s ease, background-color 0.16s ease;
+      opacity: 0.65;
+    }
+    .resize-grip:hover .resize-grip-bar,
+    .resize-grip:active .resize-grip-bar,
+    .resize-grip.is-dragging .resize-grip-bar {
+      width: 54px;
+      opacity: 1;
+    }
+    .translate-box .resize-grip {
+      height: 14px;
+      margin-top: -2px;
+      margin-bottom: -4px;
+    }
+    body[data-theme="plajvaz"] .resize-grip-bar {
+      background: rgba(201, 155, 104, 0.72);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    body[data-theme="modern"] .resize-grip-bar {
+      background: rgba(148, 163, 184, 0.72);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.25);
+    }
+    body[data-theme="mason"] .resize-grip-bar {
+      background: rgba(120, 82, 48, 0.58);
+    }
   </style>
 </head>
 <body data-theme="plajvaz" class="min-h-screen flex items-center justify-center p-3">
@@ -1289,12 +1338,23 @@
           Obriši
         </button>
       </div>
-      <textarea
-        id="noteText"
-        rows="3"
-        placeholder="Reci nešto ili dopiši rukom..."
-        class="note-area w-full rounded-2xl px-3.5 py-2.5 text-sm leading-[22px] focus:outline-none resize-none transition-[color,border-color,box-shadow] duration-200"
-      ></textarea>
+      <div class="resizable-wrap">
+        <textarea
+          id="noteText"
+          rows="3"
+          placeholder="Reci nešto ili dopiši rukom..."
+          class="note-area block w-full rounded-2xl px-3.5 py-2.5 text-sm leading-[22px] focus:outline-none resize-none transition-[color,border-color,box-shadow] duration-200"
+        ></textarea>
+        <button
+          id="noteResizeGrip"
+          type="button"
+          class="resize-grip"
+          aria-label="Razvuci polje beleška"
+          title="Prevuci nadole ili dodirni za proširenje"
+        >
+          <span class="resize-grip-bar" aria-hidden="true"></span>
+        </button>
+      </div>
       <p id="supportNotice" class="hidden text-[11px] text-amber-900 bg-amber-50/95 border border-amber-200 rounded-xl px-2.5 py-1.5 leading-snug">
         Pregledač ne podržava mikrofon (najbolje radi u Chrome). Možeš da kucaš i testiraš deljenje.
       </p>
@@ -1332,8 +1392,17 @@
           id="translatedText"
           rows="2"
           placeholder="Ovde će se pojaviti prevod..."
-          class="w-full bg-transparent text-sm leading-snug focus:outline-none resize-none placeholder:opacity-60"
+          class="block w-full bg-transparent text-sm leading-snug focus:outline-none resize-none placeholder:opacity-60"
         ></textarea>
+        <button
+          id="translateResizeGrip"
+          type="button"
+          class="resize-grip"
+          aria-label="Razvuci polje prevod"
+          title="Prevuci nadole ili dodirni za proširenje"
+        >
+          <span class="resize-grip-bar" aria-hidden="true"></span>
+        </button>
       </div>
     </section>
 
@@ -1705,6 +1774,67 @@
       }
       if (typeof renderHistory === 'function') {
         renderHistory();
+
+    // Vertikalno razvlačenje polja Beleška i Prevod (prevlačenje prstom/mišem ili kratki dodir)
+    function attachVerticalResize(textareaEl, gripEl, minHeight, defaultHeight) {
+      if (!textareaEl || !gripEl) return;
+      const maxHeight = () => Math.max(minHeight + 140, Math.min(window.innerHeight * 0.62, 480));
+      let dragging = false;
+      let moved = false;
+      let startY = 0;
+      let startH = defaultHeight;
+
+      function clampH(h) {
+        return Math.round(Math.max(minHeight, Math.min(maxHeight(), h)));
+      }
+
+      gripEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        dragging = true;
+        moved = false;
+        startY = e.clientY;
+        startH = textareaEl.getBoundingClientRect().height || defaultHeight;
+        gripEl.classList.add('is-dragging');
+        if (gripEl.setPointerCapture) {
+          try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      gripEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dy = e.clientY - startY;
+        if (Math.abs(dy) > 4) moved = true;
+        textareaEl.style.height = clampH(startH + dy) + 'px';
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        gripEl.classList.remove('is-dragging');
+        if (gripEl.releasePointerCapture && e && e.pointerId !== undefined) {
+          try { gripEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        // Kratki dodir/klik: automatski raširi na visinu teksta ili vrati na početnu veličinu
+        if (!moved) {
+          const currentH = textareaEl.getBoundingClientRect().height || defaultHeight;
+          const fitH = clampH(textareaEl.scrollHeight + 8);
+          if (currentH > defaultHeight + 18 && currentH >= fitH - 12) {
+            textareaEl.style.height = defaultHeight + 'px';
+          } else {
+            const expanded = fitH > defaultHeight + 18 ? fitH : clampH(currentH + 110);
+            textareaEl.style.height = expanded + 'px';
+          }
+        }
+      }
+
+      gripEl.addEventListener('pointerup', endDrag);
+      gripEl.addEventListener('pointercancel', endDrag);
+    }
+
+    attachVerticalResize(noteText, document.getElementById('noteResizeGrip'), 86, 86);
+    attachVerticalResize(translatedText, document.getElementById('translateResizeGrip'), 54, 54);
+
       }
     }
 
