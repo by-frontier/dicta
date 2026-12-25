@@ -1,12 +1,10 @@
-# Plajvaz
+# Dicta
 
-**[Otvori aplikaciju Plajvaz](https://by-frontier.github.io/plajvaz/)**
-
-Plajvaz pretvara tvoj glas u pisani tekst i po potrebi ga automatski prevodi na engleski ili nemački jezik. Dobijenu poruku zatim jednim dodirom direktno deliš na Viber ili WhatsApp, bez potrebe za kucanjem na tastaturi.
+**[Otvori aplikaciju Dicta](https://by-frontier.github.io/plajvaz/)**
 
 ## Instalacija na telefon
 
-**Plajvaz** se ne preuzima sa Google Play-a ili App Store-a. Dodaje se direktno iz pregledača na početni ekran telefona kao mala samostalna aplikacija.
+**Dicta** se ne preuzima sa Google Play-a ili App Store-a. Dodaje se direktno iz pregledača na početni ekran telefona kao mala samostalna aplikacija.
 
 ### Android (Google Chrome)
 
@@ -23,4 +21,9 @@ Plajvaz pretvara tvoj glas u pisani tekst i po potrebi ga automatski prevodi na 
 2. Tapni dugme za deljenje (**`↑`**) pri dnu ekrana.
 3. Skroluj i izaberi **Add to Home Screen** (Dodaj na početni ekran).
 4. Tapni **Add** u gornjem desnom uglu.
-   
+
+### Prvo pokretanje
+
+- Otvori **Dicta** preko nove ikonice na početnom ekranu.
+- Kada prvi put tapneš **Snimi**, dozvoli pristup mikrofonu.
+- Ako aplikaciju otvaraš preko lokalnog fajla umesto `https://` linka, telefon može blokirati instalaciju i mikrofon.

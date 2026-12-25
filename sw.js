@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plajvaz-v6';
+const CACHE_NAME = 'dicta-v2';
 const ASSETS = [
   './',
   './index.html',
