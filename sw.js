@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dicta-v3';
+const CACHE_NAME = 'dicta-v4';
 const ASSETS = [
   './',
   './index.html',
